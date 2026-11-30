@@ -171,6 +171,8 @@ node tests/test-final-review.cjs
 
 ### 저장소 정리 원칙
 
+- 2026-11-30 보안 점검의 재현 결과, 수정 및 남은 한계는 [보안 점검 기록](SECURITY_REVIEW.md)을 참고하세요.
+
 - 운영 공유 경로는 Supabase만 사용합니다. 예전 GitHub Issue 게시·조회, 공유 팝업과 더 보기 코드는 제거했습니다. 서버 설정이 없으면 일일 평가를 외부 공개 소스에서 대신 불러오지 않습니다.
 - 루트에는 실제 배포 파일과 프로젝트 안내를 두고, 테스트는 tests/, 서버 변경 이력은 backend/migrations/, 서버 검증은 backend/tests/에 둡니다.
 - 과목 자료 22개 조각은 catalog.js 및 index.html에서 모두 사용하므로 유지합니다. review-reset.js는 오랫동안 접속하지 않은 브라우저의 기존 평가 초기화를 위한 호환 처리이므로 유지합니다.

@@ -1,12 +1,17 @@
 'use strict';
 // Activated only after the hosted backend is configured and verified.
 if(window.NA04_BACKEND?.url&&window.NA04_BACKEND?.publishableKey){
-  const config=window.NA04_BACKEND,tokenKey='na04-anonymous-session';let session=null;
+  const config=window.NA04_BACKEND,tokenKey='na04-anonymous-session';let session=null,identityRequest=null;
   try{session=JSON.parse(localStorage.getItem(tokenKey)||'null');}catch{}
   async function identity(){
     if(session?.expires_at>Date.now()+60000)return session.access_token;
+    if(identityRequest)return identityRequest;
+    identityRequest=createIdentity();
+    try{return await identityRequest;}finally{identityRequest=null;}
+  }
+  async function createIdentity(){
     const refresh=session?.refresh_token;
-    const response=await fetch(config.url+(refresh?'/auth/v1/token?grant_type=refresh_token':'/auth/v1/signup'),{method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json'},body:JSON.stringify(refresh?{refresh_token:refresh}:{})});
+    const response=await fetch(config.url+(refresh?'/auth/v1/token?grant_type=refresh_token':'/auth/v1/signup'),{method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json'},body:JSON.stringify(refresh?{refresh_token:refresh}:{}),signal:AbortSignal.timeout(15000)});
     const result=await response.json();if(!response.ok||!result.access_token)throw Error('익명 연결에 실패했어요. 잠시 후 다시 시도해주세요.');
     session={access_token:result.access_token,refresh_token:result.refresh_token,expires_at:Date.now()+result.expires_in*1000};localStorage.setItem(tokenKey,JSON.stringify(session));return session.access_token;
   }
