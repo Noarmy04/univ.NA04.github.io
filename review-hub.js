@@ -16,7 +16,7 @@ minePanel.append($('#history-search').closest('label'),$('#history-order').close
 studentPanel.append($('#shared-feed'));
 $('#shared-feed h2').textContent='학생들의 일일 평가';
 $('#shared-feed .section-heading p').textContent='각 수업의 평점과 한줄평을 확인하세요. 같은 학기·교수·분반의 일일 평가를 직접 등록한 수업만 볼 수 있습니다.';
-const studentOrder=$('#history-order').cloneNode(true);studentOrder.id='student-review-order';studentOrder.setAttribute('aria-label','학생 평가 정렬');studentOrder.onchange=()=>renderShared();const studentOrderLabel=el('label','history-order','평가 정렬 ');studentOrderLabel.append(studentOrder);$('#shared-status').before(studentOrderLabel);
+const studentOrder=$('#history-order').cloneNode(true);studentOrder.id='student-review-order';studentOrder.setAttribute('aria-label','학생 평가 정렬');studentOrder.onchange=()=>loadShared();const studentOrderLabel=el('label','history-order','평가 정렬 ');studentOrderLabel.append(studentOrder);$('#shared-status').before(studentOrderLabel);
 const beforeHubFilter=filteredSharedRecords;filteredSharedRecords=function(){return beforeHubFilter().filter(e=>e.payload.kind==='review'&&e.payload.review).sort((a,b)=>{const date=a.payload.review.date.localeCompare(b.payload.review.date),score=a.payload.review.overall-b.payload.review.overall;return studentOrder.value==='highest'?-score||-date:studentOrder.value==='lowest'?score||-date:studentOrder.value==='oldest'?date:-date;});};
 function selectReviewPanel(key){for(const [name,panel] of Object.entries(panels)){panel.hidden=name!==key;reviewTabButtons[name].setAttribute('aria-selected',String(name===key));reviewTabButtons[name].tabIndex=name===key?0:-1;}$('#export').hidden=key!=='mine';}
 function labelReview(card,r){
@@ -34,8 +34,8 @@ $('#review-date').addEventListener('input',updateReviewDateSummary);
 
 const reviewWeekLabel=el('label','date-filter','수업 주차 '),reviewWeek=el('input');
 reviewWeek.type='number';reviewWeek.min='1';reviewWeek.step='1';reviewWeek.placeholder='예: 11';reviewWeek.id='shared-week';reviewWeek.setAttribute('aria-label','학생 평가 수업 주차');reviewWeekLabel.append(reviewWeek);
-const resetWeek=button('전체 주차',()=>{reviewWeek.value='';renderShared();});
-$('#shared-feed .shared-filters').append(reviewWeekLabel,resetWeek);reviewWeek.oninput=()=>renderShared();
+const resetWeek=button('전체 주차',()=>{reviewWeek.value='';loadShared();});
+$('#shared-feed .shared-filters').append(reviewWeekLabel,resetWeek);reviewWeek.oninput=()=>queueSharedSearch();
 let selectedReviewGroup=null,selectedReviewWeek=null;
 const beforeGroupedRender=renderShared;
 renderShared=function(){
@@ -80,4 +80,10 @@ renderShared=function(){
   panel.hidden=true;list.append(tabs,panel);
   const index=groups.findIndex(g=>g.key===selectedReviewGroup);if(index>=0)choose(index);
 };
-$('#shared-search').oninput=()=>renderShared();renderShared();
+let sharedSearchTimer;
+function queueSharedSearch(){clearTimeout(sharedSearchTimer);sharedSearchTimer=setTimeout(()=>loadShared(),300);}
+$('#shared-search').oninput=queueSharedSearch;
+sharedDate.onchange=()=>loadShared();clearSharedDate.onclick=()=>{sharedDate.value='';loadShared();};
+const renderSharedPage=renderShared;
+renderShared=function(){renderSharedPage();if(sharedState.busy||sharedState.locked||sharedState.error)return;const total=sharedState.total||0,offset=sharedState.offset||0;const nav=el('div','actions review-pagination');const prev=button('이전 평가',()=>loadShared(Math.max(0,offset-100))),next=button('다음 평가',()=>loadShared(offset+100));prev.disabled=offset===0;next.disabled=offset+100>=total;nav.append(prev,el('span','',`전체 ${total}개 · ${total?offset+1:0}–${Math.min(offset+100,total)}번째`),next);$('#shared-list').append(nav);};
+renderShared();

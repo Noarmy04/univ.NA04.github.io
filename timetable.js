@@ -28,7 +28,7 @@ function openVersion(existing=null){
   headingDialog(versionDialog,existing?'시간표 정보 수정':'새 학기·버전 만들기','시간표마다 과목과 수업 시간이 따로 저장됩니다.');
   const f=el('form');f.innerHTML='<div class="form-pair"><label>연도<input name="year" type="number" min="2000" max="2100" required></label><label>학기<select name="term"><option value="1">1학기</option><option value="summer">여름학기</option><option value="2">2학기</option><option value="winter">겨울학기</option></select></label></div><label>버전 이름<input name="name" maxlength="40" required placeholder="예: 기본 시간표 / 대안 시간표"></label><label>주차 기준일 (개강일)<input name="weekStart" type="date"></label><p class="form-help">기준일부터 7일씩 1주차, 2주차로 계산합니다. 휴일도 포함합니다. 2026년 정규학기는 공식 개강일을 기본 적용하며, 다른 학기는 직접 설정해주세요.</p><p class="form-help">같은 학기에도 여러 시간표를 만들 수 있어요. 새 시간표는 비어 있는 상태로 시작합니다.</p><button class="primary full" type="submit">시간표 저장</button>';
   f.elements.year.value=existing?.year||activeTimetable().year;f.elements.term.value=existing?.term||activeTimetable().term;f.elements.name.value=existing?.name||'';f.elements.weekStart.value=AcademicWeek.start(existing||activeTimetable());const resetWeek=()=>{f.elements.weekStart.value=AcademicWeek.start({weekStart:f.elements.weekStart.value,year:Number(f.elements.year.value),term:f.elements.term.value});};f.elements.year.onchange=resetWeek;f.elements.term.onchange=resetWeek;
-  f.onsubmit=e=>{e.preventDefault();const t={...(existing||{id:crypto.randomUUID(),courseIds:[]}),year:Number(f.elements.year.value),term:f.elements.term.value,name:f.elements.name.value.trim()};if(!t.name||!terms[t.term]||t.year<2000||t.year>2100)return;if(data.timetables.some(v=>v.id!==t.id&&v.year===t.year&&v.term===t.term&&v.name===t.name)){notify('같은 학기에 같은 버전 이름이 있어요.');return;}if(save({...data,timetables:existing?data.timetables.map(v=>v.id===t.id?t:v):[...data.timetables,t],activeTimetableId:t.id})){versionDialog.close();render();route();}};
+  f.onsubmit=e=>{e.preventDefault();const t={...(existing||{id:crypto.randomUUID(),courseIds:[]}),year:Number(f.elements.year.value),term:f.elements.term.value,name:f.elements.name.value.trim(),weekStart:f.elements.weekStart.value};if(t.weekStart&&AcademicWeek.day(t.weekStart)===null){notify('개강일을 확인해주세요.');return;}if(!t.name||!terms[t.term]||t.year<2000||t.year>2100)return;if(data.timetables.some(v=>v.id!==t.id&&v.year===t.year&&v.term===t.term&&v.name===t.name)){notify('같은 학기에 같은 버전 이름이 있어요.');return;}if(save({...data,timetables:existing?data.timetables.map(v=>v.id===t.id?t:v):[...data.timetables,t],activeTimetableId:t.id})){versionDialog.close();render();route();}};
   versionDialog.append(f);versionDialog.showModal();
 }
 let catalogRatingsTimer;
@@ -54,9 +54,25 @@ function openCatalog(query=''){
   headingDialog(catalogDialog,'시간표에 과목 추가',timetableLabel());
   catalogDialog.append(el('p','catalog-source',`자료: ERICA ${NA04_CATALOG.year}년 ${terms[NA04_CATALOG.term]} · ${NA04_CATALOG.courses.length.toLocaleString()}개 강좌. 다른 학기의 개설·시간 정보는 공식 수강편람을 확인해주세요.`));
   const search=el('input');search.type='search';search.placeholder='과목명, 교수명, 수업번호, 강의실 검색';search.setAttribute('aria-label','개설 강좌 검색');search.value=query;catalogDialog.append(search);
-  const status=el('p','form-help'),list=el('div','catalog-results');catalogDialog.append(button('이전에 등록한 과목에서 선택',openSavedCourses),status,list,button('목록에 없는 과목 직접 등록',()=>{catalogDialog.close();openManualCourse();}));
-  function results(){list.replaceChildren();const ratingTargets=[],q=search.value.trim().toLowerCase(),matches=NA04_CATALOG.courses.filter(c=>`${c.title} ${c.professor} ${c.number} ${c.code} ${c.room}`.toLowerCase().includes(q));status.textContent=`검색 결과 ${matches.length.toLocaleString()}개${matches.length>60?' · 처음 60개 표시, 검색어를 더 입력해주세요.':''}`;for(const c of matches.slice(0,60)){const card=el('article','catalog-card');card.append(el('strong','',c.title),el('p','',`${c.professor||'담당교수 미정'} · ${c.code} · 수업번호 ${c.number} · ${c.credits}학점`),el('p','',c.time||'시간 미지정'),el('p','',c.room||'강의실 미지정'));const rating=ratingBadge();card.append(rating);ratingTargets.push(rating);const exists=getScheduleCourses().some(v=>v.catalogNumber===c.number),b=button(exists?'추가됨':'이 강좌 선택',()=>catalogPreview(c));b.disabled=exists;card.append(b,button('최종평가 보기',()=>catalogPreview(c)));list.append(card);}if(matches.length)loadCatalogRatings(matches.slice(0,60),ratingTargets);if(!matches.length)list.append(el('p','','검색된 강좌가 없어요. 다른 검색어나 직접 등록을 이용해주세요.'));}
-  search.oninput=results;results();catalogDialog.showModal();
+  const filters=el('div','catalog-filters');
+  const selectFilter=(label,choices)=>{const field=el('label','',label),input=el('select');input.setAttribute('aria-label',label);for(const [value,text] of choices){const option=el('option','',text);option.value=value;input.append(option);}field.append(input);filters.append(field);return input;};
+  const day=selectFilter('수업 요일',[['','전체 요일'],...days.map((d,i)=>[String(i),d+'요일'])]);
+  const credits=selectFilter('학점',[['','전체 학점'],...[...new Set(NA04_CATALOG.courses.map(c=>String(c.credits)))].sort().map(v=>[v,v+'학점'])]);
+  const category=selectFilter('과목 분류',[['','전체 분류'],...[...new Set(NA04_CATALOG.courses.map(c=>c.category).filter(Boolean))].sort().map(v=>[v,v])]);
+  const startLabel=el('label','','시작 이후'),after=el('input');after.type='time';startLabel.append(after);const endLabel=el('label','','종료 이전'),before=el('input');before.type='time';endLabel.append(before);filters.append(startLabel,endLabel);
+  const conflictLabel=el('label','final-consent'),free=el('input');free.type='checkbox';conflictLabel.append(free,document.createTextNode('시간 충돌 없는 강좌만'));filters.append(conflictLabel);catalogDialog.append(filters);
+  const status=el('p','form-help'),list=el('div','catalog-results'),nav=el('div','actions');let page=0;
+  catalogDialog.append(button('이전에 등록한 과목에서 선택',openSavedCourses),status,list,nav,button('목록에 없는 과목 직접 등록',()=>{catalogDialog.close();openManualCourse();}));
+  function results(){
+    list.replaceChildren();nav.replaceChildren();const ratingTargets=[];
+    const matches=CourseExperience.filterCourses(NA04_CATALOG.courses,{query:search.value,day:day.value,credits:credits.value,category:category.value,after:after.value,before:before.value,free:free.checked},TimetableModel.meetings(data));
+    page=Math.min(page,Math.max(0,Math.ceil(matches.length/60)-1));const shown=matches.slice(page*60,(page+1)*60);
+    status.textContent=`검색 결과 ${matches.length.toLocaleString()}개 · ${page+1} / ${Math.max(1,Math.ceil(matches.length/60))} 페이지`;
+    for(const c of shown){const card=el('article','catalog-card');card.append(el('strong','',c.title),el('p','',`${c.professor||'담당교수 미정'} · ${c.code} · 수업번호 ${c.number} · ${c.credits}학점`),el('p','',c.time||'시간 미지정'),el('p','',c.room||'강의실 미지정'));const rating=ratingBadge();card.append(rating);ratingTargets.push(rating);const exists=getScheduleCourses().some(v=>v.catalogNumber===c.number),b=button(exists?'추가됨':'이 강좌 선택',()=>catalogPreview(c));b.disabled=exists;card.append(b,button('최종평가 보기',()=>catalogPreview(c)));list.append(card);}
+    const prev=button('이전 강좌',()=>{page--;results();}),next=button('다음 강좌',()=>{page++;results();});prev.disabled=page===0;next.disabled=(page+1)*60>=matches.length;nav.append(prev,next);
+    if(shown.length)loadCatalogRatings(shown,ratingTargets);else list.append(el('p','','조건에 맞는 강좌가 없어요. 필터를 바꿔보세요.'));
+  }
+  const reset=()=>{page=0;results();};search.oninput=reset;for(const input of [day,credits,category,after,before,free])input.onchange=reset;results();catalogDialog.showModal();
 }
 function openSavedCourses(){
   headingDialog(catalogDialog,'이전에 등록한 과목',timetableLabel());
@@ -67,7 +83,7 @@ function openSavedCourses(){
 }
 function catalogPreview(c){
   headingDialog(catalogDialog,c.title,`${c.professor||'담당교수 미정'} · 수업번호 ${c.number}`);catalogDialog.append(el('p','catalog-source',`원본 자료: ERICA 2026년 2학기 · 추가할 시간표: ${timetableLabel()}`));
-  const rating=ratingBadge();rating.dataset.limit='10';catalogDialog.append(rating,el('p','form-help',`${NA04_CATALOG.year}년 ${terms[NA04_CATALOG.term]} · 같은 분반의 최종평가 평균입니다. 한줄평은 최근 10개까지 표시하며 일일 평가는 포함하지 않습니다.`));loadCatalogRatings([c],[rating]);
+  const rating=ratingBadge();rating.dataset.limit='10';catalogDialog.append(rating,el('p','form-help',`${NA04_CATALOG.year}년 ${terms[NA04_CATALOG.term]} · 같은 분반의 최종평가 평균입니다. 한줄평은 최근 10개까지 표시하며 일일 평가는 포함하지 않습니다.`));loadCatalogRatings([c],[rating]);appendRatingHistory(catalogDialog,catalogRatingCourse(c));
   const meetings=TimetableModel.mergeMeetings(c.meetings.filter(validMeeting)),conflicts=meetings.filter(m=>TimetableModel.meetings(data).some(v=>TimetableModel.overlaps(m,v)));
   for(const m of meetings)catalogDialog.append(el('p','',`${days[m.day]} ${m.start}–${m.end} · ${m.room||'강의실 미지정'}`));
   if(!meetings.length)catalogDialog.append(el('p','chat-warning','원본에 정해진 시간이 없습니다. 과목을 추가한 뒤 수업 시간을 직접 등록해주세요.'));

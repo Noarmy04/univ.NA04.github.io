@@ -19,7 +19,7 @@ window.TimetableModel={
   meetingsOn(state,date){
     const value=new Date(date+'T12:00:00');if(Number.isNaN(value.getTime()))return [];
     const day=(value.getDay()+6)%7;
-    return this.meetings(state).filter(m=>m.day===day).sort((a,b)=>a.start.localeCompare(b.start));
+    const regular=this.meetings(state).filter(m=>m.day===day);return window.CourseExperience?CourseExperience.meetingsOn(state,date,regular):regular.sort((a,b)=>a.start.localeCompare(b.start));
   },
   evaluationCourses(state,date){
     const starts=new Map();for(const m of this.meetingsOn(state,date))if(!starts.has(m.courseId))starts.set(m.courseId,m.start);

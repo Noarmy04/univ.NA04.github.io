@@ -15,9 +15,10 @@ if(window.NA04_BACKEND?.url&&window.NA04_BACKEND?.publishableKey){
     const result=await response.json();if(!response.ok||!result.access_token)throw Error('익명 연결에 실패했어요. 잠시 후 다시 시도해주세요.');
     session={access_token:result.access_token,refresh_token:result.refresh_token,expires_at:Date.now()+result.expires_in*1000};localStorage.setItem(tokenKey,JSON.stringify(session));return session.access_token;
   }
-  async function api(action,args={}){const token=action==='ratings'?null:await identity();const response=await fetch(config.url+'/rest/v1/rpc/na04_api',{method:'POST',headers:{apikey:config.publishableKey,...(token?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json'},body:JSON.stringify({action,args})});const result=await response.json();if(!response.ok||result?.error)throw Error(result?.error||'서버 연결에 실패했어요. 다시 시도해주세요.');return result;}
+  async function api(action,args={}){const token=['ratings','rating_history'].includes(action)?null:await identity();const response=await fetch(config.url+'/rest/v1/rpc/na04_api',{method:'POST',headers:{apikey:config.publishableKey,...(token?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json'},body:JSON.stringify({action,args})});const result=await response.json();if(!response.ok||result?.error)throw Error(result?.error||'서버 연결에 실패했어요. 다시 시도해주세요.');return result;}
   window.NA04LoadCourseRatings=courses=>api('ratings',{courses});
   window.NA04FinalReview=(action,args)=>api(action,args);
+  window.NA04Api=api;
   window.NA04ImportEverytime=async function(url){const token=await identity();const response=await fetch(config.url+'/functions/v1/everytime-import',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({url}),signal:AbortSignal.timeout(20000)});const result=await response.json();if(!response.ok||result.error)throw Error(result.error||'시간표 연결에 실패했어요.');return result;};
   const chat=el('dialog');chat.className='wide-dialog';document.body.append(chat);let currentThread=null,accepted=localStorage.getItem('na04-chat-notice-v1')==='accepted';
   const discussionPage=el('section','page');discussionPage.id='discussion-page';discussionPage.hidden=true;
@@ -65,7 +66,21 @@ if(window.NA04_BACKEND?.url&&window.NA04_BACKEND?.publishableKey){
     for(let n=0;n<pending.length;n+=100){const batch=pending.slice(n,n+100).map(x=>({...x,offering:DiscussionModel.offering(data,x.course,x.review)}));await api('sync_offerings',{bindings:batch.map(x=>({clientId:x.review.publicClientId,offering:x.offering}))});batch.forEach(x=>x.review.offering=x.offering);save({...data,reviews:[...data.reviews]});}
   }
   sharedState.locked=true;
-  loadShared=async function(){if(sharedState.busy)return;sharedState.busy=true;sharedState.error='';sharedState.locked=true;sharedState.records=[];renderShared();renderDiscussions();try{evaluationCalendar=await api('calendar',{});render();await syncOfferings();const response=await api('feed',{});if(response?.locked===true){sharedState.locked=true;}else if(Array.isArray(response)){sharedState.locked=false;sharedState.records=response.filter(x=>x&&typeof x.id==='string'&&ShareModel.valid(x.payload)).map(x=>({...x,author:'익명',number:x.id}));}else throw Error('공유 기록의 응답을 확인할 수 없어요.');}catch(e){sharedState.error=e.message;if(!evaluationCalendar){evaluationCalendar={today:dateKey(),term:null};render();}}finally{sharedState.busy=false;renderShared();renderDiscussions();}};
+  let sharedRequest=0;
+  loadShared=async function(offset=0){
+    if(typeof offset!=='number')offset=0;
+    const request=++sharedRequest;sharedState.busy=true;sharedState.error='';sharedState.records=[];sharedState.offset=offset;renderShared();
+    try{
+      const calendar=await api('calendar',{});if(request!==sharedRequest)return;evaluationCalendar=calendar;render();
+      await syncOfferings();
+      const response=await api('feed_page',{offset,query:$('#shared-search').value,date:sharedDate.value,week:$('#shared-week')?.value||'',order:$('#student-review-order')?.value||'newest'});
+      if(request!==sharedRequest)return;
+      if(!Array.isArray(response?.records))throw Error('공유 기록의 응답을 확인할 수 없어요.');
+      sharedState.locked=response.locked===true;sharedState.total=response.total||0;
+      sharedState.records=response.records.filter(x=>x&&typeof x.id==='string'&&ShareModel.valid(x.payload)).map(x=>({...x,author:'익명',number:x.id}));
+    }catch(e){if(request!==sharedRequest)return;sharedState.error=e.message;sharedState.records=[];}
+    finally{if(request===sharedRequest){sharedState.busy=false;renderShared();renderDiscussions();}}
+  };
   $('#refresh-shared').onclick=loadShared;
   $('#review-form .form-help:last-of-type').textContent='저장한 평가는 익명으로 공유되며, 같은 분반의 일일 평가를 등록한 사용자에게 공개됩니다. 개인정보를 입력하지 마세요.';
   $('#review-form button[type=submit]').textContent='평가 저장 및 자동 공개';
@@ -73,7 +88,7 @@ if(window.NA04_BACKEND?.url&&window.NA04_BACKEND?.publishableKey){
   const legacyDetail=openDetail;openDetail=function(id){legacyDetail(id);if(sharedState.locked)detail.append(el('p','feed-access-note','다른 학생의 평가는 같은 학기·교수·분반의 일일 평가를 직접 등록한 뒤 확인할 수 있어요.'));};
   document.querySelector('.storage-badge').textContent='● 익명 자동 공개';
   prepareSharedFeed=function(){
-    const list=$('#shared-list'),search=$('#shared-search');list.replaceChildren();search.disabled=sharedState.locked||sharedState.busy;sharedDate.disabled=sharedState.locked||sharedState.busy;clearSharedDate.disabled=sharedState.locked||sharedState.busy;$('#refresh-shared').disabled=sharedState.busy;
+    const list=$('#shared-list'),search=$('#shared-search');list.replaceChildren();search.disabled=sharedState.locked;sharedDate.disabled=sharedState.locked;clearSharedDate.disabled=sharedState.locked;$('#refresh-shared').disabled=sharedState.busy;
     if(sharedState.busy){$('#shared-status').textContent='평가 등록 여부를 확인하는 중…';return false;}
     if(sharedState.error){$('#shared-status').textContent=sharedState.error;empty(list,'평가 등록 여부를 확인하지 못했어요','잠시 후 새로고침해주세요. 다른 학생의 평가 내용은 표시하지 않습니다.');return false;}
     if(sharedState.locked){$('#shared-status').textContent='같은 학기·교수·분반의 일일 평가를 직접 등록한 수업만 열람할 수 있습니다.';empty(list,'해당 수업을 평가하면 같은 분반의 일일 평가를 볼 수 있어요','오늘의 강의에서 보고 싶은 수업의 일일 평가를 작성하고 공개 등록을 완료해주세요. 다른 수업·교수·시간대·학기의 평가나 최종평가로는 열람할 수 없습니다.');list.querySelector('.empty').append(button('수업 평가하러 가기',()=>{location.hash='#today';$('#course-list').scrollIntoView({behavior:'smooth',block:'start'});},'primary'));return false;}

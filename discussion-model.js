@@ -24,7 +24,7 @@
     if(q)for(const c of catalog.courses){if(!norm(`${c.title} ${c.professor} ${c.number} ${c.code}`).includes(q))continue;add({course:{title:c.title,professor:c.professor,school:'한양대학교 ERICA',offering:{year:catalog.year,term:catalog.term,number:c.number,meetings:c.meetings.map(({day,start,end})=>({day,start,end}))}}});}
     const day=(new Date(date+'T12:00:00').getDay()+6)%7;
     const rooms=[...map.values()].filter(r=>q?norm(`${r.course.title} ${r.course.professor} ${r.offering.number} ${r.course.school}`).includes(q):!!r.local);
-    for(const r of rooms){r.today=r.local?r.offering.meetings.filter(m=>m.day===day).sort((a,b)=>a.start.localeCompare(b.start)):[];r.entries.sort((a,b)=>a.id.localeCompare(b.id));}
+    for(const r of rooms){r.today=r.local?(root.TimetableModel?root.TimetableModel.meetingsOn(state,date).filter(m=>m.courseId===r.local.id):r.offering.meetings.filter(m=>m.day===day).sort((a,b)=>a.start.localeCompare(b.start))):[];r.entries.sort((a,b)=>a.id.localeCompare(b.id));}
     return rooms.sort((a,b)=>{if(a.today.length&&b.today.length)return a.today[0].start.localeCompare(b.today[0].start);if(a.today.length!==b.today.length)return a.today.length?-1:1;if(!!a.local!==!!b.local)return a.local?-1:1;return 0;}).slice(0,q?60:rooms.length);
   }
   const model={norm,offering,context,key,payload,groups};root.DiscussionModel=model;if(typeof module!=='undefined')module.exports=model;
