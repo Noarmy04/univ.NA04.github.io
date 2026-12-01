@@ -55,22 +55,22 @@
 
 ### 주요 커밋
 
-전체 기록 중 프로젝트의 주요 변경을 대표하는 커밋을 정리했습니다. 아래 날짜는 한국 시간 기준입니다.
+전체 기록 중 프로젝트의 주요 변경을 대표하는 커밋을 정리했습니다.
 
-| 날짜 | 커밋 | 주요 변경 내용 |
-| --- | --- | --- |
-| 2026-11-10 | [`de3e168`](https://github.com/Noarmy04/univ.NA04.github.io/commit/de3e168) | 한국어 수업 일일평가 사이트 제작, GitHub Pages 배포 구성 |
-| 2026-11-10 | [`17f85bb`](https://github.com/Noarmy04/univ.NA04.github.io/commit/17f85bb) | Supabase 익명 평가 자동 공개 및 대화 기능 |
-| 2026-11-10 | [`f0f4577`](https://github.com/Noarmy04/univ.NA04.github.io/commit/f0f4577) | 학기·버전별 시간표 및 ERICA 강좌 검색 |
-| 2026-11-10 | [`72e7005`](https://github.com/Noarmy04/univ.NA04.github.io/commit/72e7005) | 에브리타임 공개 시간표 링크 가져오기 |
-| 2026-11-10 | [`871be3e`](https://github.com/Noarmy04/univ.NA04.github.io/commit/871be3e) | 같은 분반의 토론방 통합 및 시간표 우선 정렬 |
-| 2026-11-10 | [`09d153e`](https://github.com/Noarmy04/univ.NA04.github.io/commit/09d153e), [`2b1596b`](https://github.com/Noarmy04/univ.NA04.github.io/commit/2b1596b) | 주차 계산, 과목·주차별 일일평가 조회 |
-| 2026-11-11 | [`10822e2`](https://github.com/Noarmy04/univ.NA04.github.io/commit/10822e2), [`21f44ca`](https://github.com/Noarmy04/univ.NA04.github.io/commit/21f44ca) | 평가 데이터 검증, 토론방 연결 보호 및 중복·미사용 코드 정리 |
-| 2026-11-11 | [`5c6d1c1`](https://github.com/Noarmy04/univ.NA04.github.io/commit/5c6d1c1), [`ad832ce`](https://github.com/Noarmy04/univ.NA04.github.io/commit/ad832ce) | 현재 학기 평가 제한 및 학기말 최종평가 공개 |
-| 2026-11-17 | [`3aebd16`](https://github.com/Noarmy04/univ.NA04.github.io/commit/3aebd16), [`d9bc526`](https://github.com/Noarmy04/univ.NA04.github.io/commit/d9bc526) | 분반별 일일평가 열람 제한 및 저장소 구성 정리 |
-| 2026-11-30 | [`2985ef8`](https://github.com/Noarmy04/univ.NA04.github.io/commit/2985ef8) | 신고 권한, 시간표 가져오기 제한, 익명 세션 처리 보완 |
-| 2026-12-01 | [`d561c99`](https://github.com/Noarmy04/univ.NA04.github.io/commit/d561c99) | 강좌 필터, 평가 검색·삭제, 개인 수업 일정 및 계정별 작성 제한 |
-| 2026-12-01 | [`ca90c66`](https://github.com/Noarmy04/univ.NA04.github.io/commit/ca90c66) | 일일·최종평가 버튼 순서 변경 및 최종평가 기간 외 비활성화 |
+| 커밋 | 주요 변경 내용 |
+| --- | --- |
+| [`de3e168`](https://github.com/Noarmy04/univ.NA04.github.io/commit/de3e168) | 한국어 수업 일일평가 사이트 제작, GitHub Pages 배포 구성 |
+| [`17f85bb`](https://github.com/Noarmy04/univ.NA04.github.io/commit/17f85bb) | Supabase 익명 평가 자동 공개 및 대화 기능 |
+| [`f0f4577`](https://github.com/Noarmy04/univ.NA04.github.io/commit/f0f4577) | 학기·버전별 시간표 및 ERICA 강좌 검색 |
+| [`72e7005`](https://github.com/Noarmy04/univ.NA04.github.io/commit/72e7005) | 에브리타임 공개 시간표 링크 가져오기 |
+| [`871be3e`](https://github.com/Noarmy04/univ.NA04.github.io/commit/871be3e) | 같은 분반의 토론방 통합 및 시간표 우선 정렬 |
+| [`09d153e`](https://github.com/Noarmy04/univ.NA04.github.io/commit/09d153e), [`2b1596b`](https://github.com/Noarmy04/univ.NA04.github.io/commit/2b1596b) | 주차 계산, 과목·주차별 일일평가 조회 |
+| [`10822e2`](https://github.com/Noarmy04/univ.NA04.github.io/commit/10822e2), [`21f44ca`](https://github.com/Noarmy04/univ.NA04.github.io/commit/21f44ca) | 평가 데이터 검증, 토론방 연결 보호 및 중복·미사용 코드 정리 |
+| [`5c6d1c1`](https://github.com/Noarmy04/univ.NA04.github.io/commit/5c6d1c1), [`ad832ce`](https://github.com/Noarmy04/univ.NA04.github.io/commit/ad832ce) | 현재 학기 평가 제한 및 학기말 최종평가 공개 |
+| [`3aebd16`](https://github.com/Noarmy04/univ.NA04.github.io/commit/3aebd16), [`d9bc526`](https://github.com/Noarmy04/univ.NA04.github.io/commit/d9bc526) | 분반별 일일평가 열람 제한 및 저장소 구성 정리 |
+| [`2985ef8`](https://github.com/Noarmy04/univ.NA04.github.io/commit/2985ef8) | 신고 권한, 시간표 가져오기 제한, 익명 세션 처리 보완 |
+| [`d561c99`](https://github.com/Noarmy04/univ.NA04.github.io/commit/d561c99) | 강좌 필터, 평가 검색·삭제, 개인 수업 일정 및 계정별 작성 제한 |
+| [`ca90c66`](https://github.com/Noarmy04/univ.NA04.github.io/commit/ca90c66) | 일일·최종평가 버튼 순서 변경 및 최종평가 기간 외 비활성화 |
 
 ## 4. 페이지/Repo 구성 설명
 
