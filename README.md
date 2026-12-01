@@ -1,11 +1,78 @@
 # UNIV NA04
 
+## 1. 프로젝트 개요
+
 한양대학교 ERICA 캠퍼스 학생을 위한 시간표·수업 일일 평가·익명 커뮤니티입니다.
 
 - [사이트 이용하기](https://noarmy04.github.io/univ.NA04.github.io/)
 - [GitHub 저장소](https://github.com/Noarmy04/univ.NA04.github.io)
 
-## 주요 기능
+### 개발 목적
+
+학생이 매일 수업을 돌아보고 평가를 기록하며, 같은 분반의 학생들과 의견을 나눌 수 있도록 만들었습니다. 학기말 최종평가는 다음 학기 수강 과목을 선택할 때 참고할 수 있도록 제공합니다.
+
+### 기술 구성
+
+| 기술 | 활용 |
+| --- | --- |
+| HTML, CSS, JavaScript | 화면 구성, 시간표, 평가 및 커뮤니티 인터페이스 |
+| Supabase | 익명 로그인, 평가·대화 저장, 서버 권한 검증, 에타 시간표 가져오기 |
+| LocalStorage | 시간표, 개인 평가 사본 및 익명 로그인 세션 저장 |
+| Git / GitHub | 코드 버전 관리, 브랜치, 변경 이력 관리 |
+| GitHub Actions / Pages | 정적 웹사이트 자동 배포 및 호스팅 |
+| Node.js | 개발 중 기능 및 회귀 테스트 실행 |
+
+## 2. Git/GitHub 사용 내역
+
+- Git으로 기능 추가, UI 개선, 오류 수정, 보안 보완과 코드 정리 내역을 관리했습니다. 기능과 변경 목적이 드러나는 커밋 메시지를 사용했습니다.
+- 원격 저장소에 커밋을 반영하고 GitHub의 변경 이력에서 수정 파일과 변경 사항을 확인했습니다.
+- 개발 초기 익명 평가·대화 기능은 별도 브랜치에서 작업한 뒤 `main` 이력에 반영했습니다. 이후에는 `main`에서 기능별 커밋을 작성하며 서비스를 개선했습니다.
+- GitHub Actions의 `Deploy GitHub Pages` 워크플로를 통해 `main` 변경 시 자동 배포하며, 필요할 경우 수동 배포도 가능합니다.
+- 저장소를 정리하면서 미사용 GitHub Issue 공유 코드와 중복 화면 로직을 제거하고, 테스트 및 데이터베이스 변경 이력을 별도 폴더로 분리했습니다.
+
+### 브랜치 활용
+
+| 브랜치 | 역할 |
+| --- | --- |
+| [`main`](https://github.com/Noarmy04/univ.NA04.github.io/tree/main) | 기본 브랜치이며 실제 서비스 배포 기준. 현재 기능과 문서를 관리합니다. |
+| [`feature/anonymous-discussions`](https://github.com/Noarmy04/univ.NA04.github.io/tree/feature/anonymous-discussions) | 초기 Supabase 익명 평가 및 대화 기능을 개발한 브랜치. 마지막 커밋(`17f85bb`)은 `main` 이력에도 포함되어 있습니다. |
+
+### 저장소 변경 흐름
+
+기능 요구사항 확인 → 코드 수정 → 수동 기능 검증 → 커밋 및 `main` 반영 → GitHub Actions 배포 → 공개 사이트 확인
+
+## 3. Issue/PR/Commit 요약
+
+2026년 12월 1일, 이 README 재구성 직전 GitHub 저장소에서 확인한 내역입니다.
+
+| 구분 | 기록 및 활용 |
+| --- | --- |
+| [Issue](https://github.com/Noarmy04/univ.NA04.github.io/issues) | 현재 등록된 Issue 0개. 초기 구현에서는 GitHub Issue를 학생 평가 공유에 이용했으나 이후 Supabase로 이전했습니다. |
+| [Pull Request](https://github.com/Noarmy04/univ.NA04.github.io/pulls) | 등록된 PR 0개. 변경사항은 PR 없이 커밋을 통해 `main`에 반영했습니다. |
+| [Commit](https://github.com/Noarmy04/univ.NA04.github.io/commits/main/) | `main` 기준 46개. 프로젝트 초기 구성부터 기능 개선, 보안 보완, UI 수정까지 기록했습니다. |
+| [Branch](https://github.com/Noarmy04/univ.NA04.github.io/branches) | `main`, `feature/anonymous-discussions` 총 2개. |
+| [Actions](https://github.com/Noarmy04/univ.NA04.github.io/actions) | GitHub Pages 배포 실행 및 성공 여부를 확인할 수 있습니다. |
+
+### 주요 커밋
+
+전체 기록 중 프로젝트의 주요 변경을 대표하는 커밋을 정리했습니다. 아래 날짜는 한국 시간 기준입니다.
+
+| 날짜 | 커밋 | 주요 변경 내용 |
+| --- | --- | --- |
+| 2026-11-10 | [`de3e168`](https://github.com/Noarmy04/univ.NA04.github.io/commit/de3e168) | 한국어 수업 일일평가 사이트 제작, GitHub Pages 배포 구성 |
+| 2026-11-10 | [`17f85bb`](https://github.com/Noarmy04/univ.NA04.github.io/commit/17f85bb) | Supabase 익명 평가 자동 공개 및 대화 기능 |
+| 2026-11-10 | [`f0f4577`](https://github.com/Noarmy04/univ.NA04.github.io/commit/f0f4577) | 학기·버전별 시간표 및 ERICA 강좌 검색 |
+| 2026-11-10 | [`72e7005`](https://github.com/Noarmy04/univ.NA04.github.io/commit/72e7005) | 에브리타임 공개 시간표 링크 가져오기 |
+| 2026-11-10 | [`871be3e`](https://github.com/Noarmy04/univ.NA04.github.io/commit/871be3e) | 같은 분반의 토론방 통합 및 시간표 우선 정렬 |
+| 2026-11-10 | [`09d153e`](https://github.com/Noarmy04/univ.NA04.github.io/commit/09d153e), [`2b1596b`](https://github.com/Noarmy04/univ.NA04.github.io/commit/2b1596b) | 주차 계산, 과목·주차별 일일평가 조회 |
+| 2026-11-11 | [`10822e2`](https://github.com/Noarmy04/univ.NA04.github.io/commit/10822e2), [`21f44ca`](https://github.com/Noarmy04/univ.NA04.github.io/commit/21f44ca) | 평가 데이터 검증, 토론방 연결 보호 및 중복·미사용 코드 정리 |
+| 2026-11-11 | [`5c6d1c1`](https://github.com/Noarmy04/univ.NA04.github.io/commit/5c6d1c1), [`ad832ce`](https://github.com/Noarmy04/univ.NA04.github.io/commit/ad832ce) | 현재 학기 평가 제한 및 학기말 최종평가 공개 |
+| 2026-11-17 | [`3aebd16`](https://github.com/Noarmy04/univ.NA04.github.io/commit/3aebd16), [`d9bc526`](https://github.com/Noarmy04/univ.NA04.github.io/commit/d9bc526) | 분반별 일일평가 열람 제한 및 저장소 구성 정리 |
+| 2026-11-30 | [`2985ef8`](https://github.com/Noarmy04/univ.NA04.github.io/commit/2985ef8) | 신고 권한, 시간표 가져오기 제한, 익명 세션 처리 보완 |
+| 2026-12-01 | [`d561c99`](https://github.com/Noarmy04/univ.NA04.github.io/commit/d561c99) | 강좌 필터, 평가 검색·삭제, 개인 수업 일정 및 계정별 작성 제한 |
+| 2026-12-01 | [`ca90c66`](https://github.com/Noarmy04/univ.NA04.github.io/commit/ca90c66) | 일일·최종평가 버튼 순서 변경 및 최종평가 기간 외 비활성화 |
+
+## 4. 페이지/Repo 구성 설명
 
 ### 오늘의 강의
 
@@ -75,7 +142,7 @@
 - 메시지는 고정 토론방 ID에 연결됩니다. 평가나 분반 정보를 수정해도 기존 메시지는 원래 방에 남습니다.
 - 서버에서 평가 데이터의 자료형·날짜·점수·분반 구조를 검증하고, 잘못된 기존 기록은 공유 조회에서 제외합니다.
 
-## 데이터 저장과 개인정보
+### 데이터 저장과 개인정보
 
 | 구분 | 저장 위치·범위 |
 | --- | --- |
@@ -88,13 +155,13 @@
 
 재학생 인증은 제공하지 않습니다. 개인정보, 비공개 시험 문항, 타인을 식별하거나 비방하는 내용은 작성하지 마세요.
 
-### 평가 초기화 이력
+#### 평가 초기화 이력
 
 운영자 요청으로 **2026-11-10 20:29:44 KST (11:29:44 UTC)** 이전의 기존 평가를 초기화했습니다. 당시 서버 공유 평가 3건을 삭제하고 남은 평가 0건을 확인했습니다.
 
 `review-reset.js`는 해당 기준 시각까지 작성된 개인 평가와 게시 대기 기록을 브라우저에서 제거합니다. 최신 사이트를 다시 열 때 적용되며, 과목·시간표·익명 로그인과 기준 시각 이후 새 평가는 유지합니다.
 
-## 저장소 공개 범위와 수정 권한
+### 저장소 공개 범위와 수정 권한
 
 현재 이 저장소는 **공개(public)** 상태입니다.
 
@@ -108,7 +175,7 @@
 
 참고: [GitHub Pages 지원 범위](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
 
-## 개발·배포
+### Repo 구성 및 개발·배포
 
 HTML·CSS·JavaScript로 구성된 정적 사이트이며, 익명 평가·대화는 Supabase를 사용합니다.
 
@@ -120,16 +187,22 @@ HTML·CSS·JavaScript로 구성된 정적 사이트이며, 익명 평가·대화
 | `academic-week.js`, `review-group-model.js` | 주차 계산과 과목별 평가 묶음 |
 | `discussion-model.js`, `anonymous.js` | 분반 구분과 익명 서버 연동 |
 | `everytime-model.js`, `everytime-import.js` | 에타 링크 가져오기 |
+| `final-review.js` | 학기말 최종평가 작성 및 평가 기간에 따른 버튼 제어 |
+| `course-experience-model.js`, `course-experience.js` | 강좌 검색 조건, 개인 일정, 최종평가 이력 및 게시글 관리 |
+| `catalog.js`, `catalog/` | ERICA 개설 강좌 자료 |
+| `anonymous-config.js`, `share-model.js` | 공개 서버 연결 설정 및 공유 데이터 검증 |
 | `review-reset.js` | 기존 평가 초기화 |
 | `page-help.js` | 화면별 이용 안내 |
 | `backend/migrations/` | 순서대로 적용하는 서버 변경 이력 |
+| `backend/everytime-import/` | 에타 시간표 가져오기 서버 함수 |
 | `backend/tests/` | 서버 권한·데이터 검증용 롤백 SQL |
 | `tests/` | 프런트엔드 모델 회귀 테스트 |
 | `.github/workflows/pages.yml` | GitHub Pages 자동 배포 |
+| `README.md`, `backend/README.md`, `SECURITY_REVIEW.md` | 프로젝트, 서버 구성 및 보안 점검 문서 |
 
 서버 구성과 제한 사항은 [backend/README.md](backend/README.md)를 참고하세요. `anonymous-config.js`에는 공개용 프로젝트 URL과 publishable key만 사용합니다. 관리자 키와 비밀번호는 프런트엔드에 포함하지 않습니다.
 
-### 검증
+#### 검증
 
 Node.js가 설치된 환경에서 저장소 폴더 내에서 실행합니다.
 
@@ -143,11 +216,14 @@ node tests/test-review-reset.cjs
 node tests/test-p1-security.cjs
 node tests/test-current-term.cjs
 node tests/test-final-review.cjs
+node tests/test-course-experience.cjs
+node tests/test-import-security.cjs
+node tests/test-session-security.cjs
 ```
 
 화면 변경은 브라우저에서도 확인합니다. 서버의 권한·참여 조건 변경은 `backend/`의 관련 롤백 검증 SQL로 확인합니다.
 
-### 배포 절차
+#### 배포 절차
 
 1. 변경 사항을 구현하고 필요한 검증을 수행합니다.
 2. 필요한 데이터베이스 변경을 먼저 Supabase에 적용·검증합니다.
@@ -156,18 +232,18 @@ node tests/test-final-review.cjs
 
 수동 복구용 `workflow_dispatch`도 지원합니다. 배포에는 워크플로에서 지정한 정적 파일만 포함하며 `backend/`와 테스트 파일은 Pages에 배포하지 않습니다.
 
-### 요금 관련 운영 원칙
+#### 요금 관련 운영 원칙
 
 유료 요금제 전환이나 과금 서비스 활성화는 운영자 승인 없이 진행하지 않습니다. 무료 한도와 실제 청구 상태는 각 서비스의 사용량·결제 화면에서 확인해야 하며, 이 README는 요금이 항상 0원임을 보증하는 문서가 아닙니다.
 
 ### 학기말 최종평가
 
-- 오늘의 강의와 내 시간표의 과목 카드에서 학기말 최종평가를 엽니다. 마지막 정규 수업일부터 학기 종료일까지 작성·수정할 수 있습니다.
+- 오늘의 강의와 내 시간표의 과목 카드에서 마지막 수업일부터 학기 종료일까지 학기말 최종평가를 작성·수정할 수 있습니다. 기간 전과 종료 후에는 버튼이 비활성화되며 작성 가능 기간을 표시합니다.
 - 서버의 학기 종료일과 분반의 주간 요일 중 가장 늦은 수업일을 계산합니다. 과목 상세에서 개인 휴강·보강·종강일을 설정할 수 있습니다. 공식 일정 자동 수집은 하지 않으며 서버에서 학기 범위를 검증합니다.
 - 다음 수강생 누구나 평점과 한줄평을 볼 수 있음을 안내하고 객관적인 평가를 요청하며 공개 확인 체크가 필요합니다.
 - 최종평가는 일일 평가·주차별 기록과 별도 저장하며 토론방 참여 조건을 해제하지 않습니다. 최종평가가 없으면 일일 평점으로 대체하지 않습니다.
 
-- 내 시간표 과목 카드 상단에는 학기말 최종평가, 상세 버튼 아래에는 별도의 일일 평가 버튼을 표시합니다. 마지막 주차 일일 평가도 최종평가와 별도 저장됩니다. 수업 시간 추가·과목 빼기는 카드 대신 시간표 칸의 편집 창에서 관리합니다.
+- 과목 카드에는 일일 평가 버튼을 위에, 과목 상세와 학기말 최종평가 버튼을 아래에 배치합니다. 마지막 주차 일일 평가도 최종평가와 별도 저장됩니다. 수업 시간 추가·과목 빼기는 카드 대신 시간표 칸의 편집 창에서 관리합니다.
 
 ### 저장소 정리 원칙
 
@@ -189,3 +265,5 @@ node tests/test-final-review.cjs
 - 최종평가 시작일·마감일을 카드에 표시합니다. 최종 작성 가능 여부는 서버의 개인 일정으로 다시 확인합니다.
 - 익명 계정별 시간당 작성 요청 한도: 일일평가 30회, 최종평가 10회, 대화 120회. 수정·실패 요청도 포함하고 삭제로 초기화되지 않습니다. 실제 수강 인증이나 여러 계정 전체를 묶는 제한은 아닙니다.
 - 기기 간 이동, 강좌 자료 갱신, 배포 전 자동 테스트, 신고 관리 화면은 이번 변경에서 제외했습니다. 테스트는 수동 실행했습니다.
+
+## 5. 배운 점 및 회고
