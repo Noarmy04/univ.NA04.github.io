@@ -26,6 +26,9 @@ window.CourseExperience={
     for(const m of settings.makeups)if(m.date>=period.startsOn&&m.date<=period.endsOn)dates.push(m.date);
     return dates.sort().at(-1)||'';
   },
+  finalReviewAvailable(last,period,today){
+    return !!period&&AcademicWeek.day(last)!==null&&AcademicWeek.day(today)!==null&&today>=last&&today>=period.startsOn&&today<=period.endsOn;
+  },
   meetingsOn(state,date,regular){
     const result=regular.filter(m=>{const s=this.settings(state,m.courseId);return !s.cancelled.includes(date)&&(!s.lastDate||date<=s.lastDate);});
     const ids=state.timetables.find(t=>t.id===state.activeTimetableId)?.courseIds||[];

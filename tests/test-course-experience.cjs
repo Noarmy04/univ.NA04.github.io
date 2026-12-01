@@ -5,6 +5,12 @@ const offering={year:2026,term:'2',meetings:[{day:0,start:'09:00',end:'11:00'}]}
 assert.equal(model.lastDate(offering,period,{cancelled:['2026-12-21'],makeups:[],lastDate:''}),'2026-12-14');
 assert.equal(model.lastDate(offering,period,{cancelled:['2026-12-21'],makeups:[{date:'2026-12-20'}],lastDate:''}),'2026-12-20');
 assert.equal(model.lastDate(offering,period,{cancelled:[],makeups:[],lastDate:'2026-12-10'}),'2026-12-10');
+assert.equal(model.finalReviewAvailable('2026-12-10',period,'2026-12-09'),false);
+assert.equal(model.finalReviewAvailable('2026-12-10',period,'2026-12-10'),true);
+assert.equal(model.finalReviewAvailable('2026-12-10',period,'2026-12-21'),true);
+assert.equal(model.finalReviewAvailable('2026-12-10',period,'2026-12-22'),false);
+assert.equal(model.finalReviewAvailable('',period,'2026-12-21'),false);
+assert.equal(model.finalReviewAvailable('2026-12-10',null,'2026-12-10'),false);
 const state={activeTimetableId:'t',timetables:[{id:'t',courseIds:['a']}],courses:[{id:'a'}],schedules:[{courseId:'a',timetableId:'t',day:0,start:'09:00',end:'11:00'}],lessonSettings:{'t:a':{cancelled:['2026-12-07'],makeups:[{date:'2026-12-08',start:'13:00',end:'14:00'}],lastDate:'2026-12-10'}}};
 assert.equal(TimetableModel.meetingsOn(state,'2026-12-07').length,0);
 assert.equal(TimetableModel.meetingsOn(state,'2026-12-08')[0].start,'13:00');
